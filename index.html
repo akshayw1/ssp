@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Speech Signal Processing for Next-Gen Telephony</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a1929 0%, #1a3a5a 100%);
+            color: #ffffff;
+            line-height: 1.6;
+            overflow: hidden;
+        }
+
+        .presentation-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .slides-wrapper {
+            display: flex;
+            transition: transform 0.5s ease-in-out;
+            height: 100%;
+        }
+
+        .slide {
+            min-width: 100vw;
+            width: 100vw;
+            height: 100vh;
+            background: #ffffff;
+            color: #0a1929;
+            padding: 60px 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .slide h1 {
+            color: #1a3a5a;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            border-bottom: 4px solid #2563eb;
+            padding-bottom: 15px;
+        }
+
+        .slide h2 {
+            color: #1a3a5a;
+            font-size: 2em;
+            margin-bottom: 25px;
+            border-bottom: 3px solid #2563eb;
+            padding-bottom: 10px;
+        }
+
+        .slide h3 {
+            color: #1e40af;
+            font-size: 1.5em;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+
+        .slide h4 {
+            color: #3b82f6;
+            font-size: 1.2em;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        .slide ul, .slide ol {
+            margin-left: 30px;
+            margin-bottom: 20px;
+        }
+
+        .slide li {
+            margin-bottom: 12px;
+            font-size: 1.1em;
+        }
+
+        .slide p {
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            line-height: 1.8;
+        }
+
+        .title-slide {
+            background: linear-gradient(135deg, #1a3a5a 0%, #0a1929 100%);
+            color: #ffffff;
+            text-align: center;
+            padding: 80px 60px;
+        }
+
+        .title-slide h1 {
+            color: #ffffff;
+            font-size: 3em;
+            margin-bottom: 40px;
+            border: none;
+            padding: 0;
+        }
+
+        .title-slide .subtitle {
+            font-size: 1.5em;
+            color: #cbd5e1;
+            margin-bottom: 60px;
+        }
+
+        .title-slide .institution {
+            font-size: 1.8em;
+            color: #60a5fa;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+
+        .title-slide .authors {
+            font-size: 1.3em;
+            color: #cbd5e1;
+            margin-top: 40px;
+        }
+
+        .title-slide .student-ids {
+            font-size: 1.1em;
+            color: #94a3b8;
+            margin-top: 20px;
+        }
+
+        .mermaid {
+            background: #f8fafc;
+            padding: 30px;
+            border-radius: 8px;
+            margin: 30px 0;
+            border: 2px solid #e2e8f0;
+        }
+
+        .highlight-box {
+            background: #eff6ff;
+            border-left: 5px solid #2563eb;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .tech-list {
+            background: #f1f5f9;
+            padding: 25px;
+            border-radius: 6px;
+            margin: 20px 0;
+        }
+
+        .tech-list li {
+            color: #1e293b;
+        }
+
+        .gap-item {
+            background: #fef2f2;
+            border-left: 4px solid #dc2626;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+
+        .gap-item strong {
+            color: #991b1b;
+        }
+
+        .objective-box {
+            background: #f0fdf4;
+            border: 2px solid #22c55e;
+            padding: 25px;
+            border-radius: 6px;
+            margin: 20px 0;
+        }
+
+        .conclusion-box {
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            border: 3px solid #2563eb;
+            padding: 30px;
+            border-radius: 8px;
+            margin: 30px 0;
+        }
+
+        .conclusion-box h3 {
+            color: #1e40af;
+            margin-top: 0;
+        }
+
+        .conclusion-box ul {
+            list-style: none;
+            margin-left: 0;
+        }
+
+        .conclusion-box li {
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .conclusion-box li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #2563eb;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .core-message {
+            background: #1a3a5a;
+            color: #ffffff;
+            padding: 30px;
+            border-radius: 8px;
+            margin-top: 30px;
+            text-align: center;
+            font-size: 1.2em;
+            font-style: italic;
+        }
+
+        code {
+            background: #1e293b;
+            color: #60a5fa;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .formula {
+            background: #1e293b;
+            color: #60a5fa;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+            font-size: 1.1em;
+        }
+
+        .architecture-detail {
+            background: #f8fafc;
+            border: 2px solid #cbd5e1;
+            padding: 20px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+
+        .architecture-detail h4 {
+            color: #1e40af;
+            margin-top: 0;
+        }
+
+        .component-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .component-card {
+            background: #f1f5f9;
+            padding: 20px;
+            border-radius: 6px;
+            border-left: 4px solid #2563eb;
+        }
+
+        .component-card h4 {
+            margin-top: 0;
+            color: #1e40af;
+        }
+
+        .nav-buttons {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 1000;
+        }
+
+        .nav-btn {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-btn:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+        }
+
+        .nav-btn:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .slide-counter {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            background: rgba(26, 58, 90, 0.9);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 1em;
+            z-index: 1000;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 20px 0;
+        }
+
+        .detail-section {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .detail-section h4 {
+            color: #1e40af;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+            .component-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation-container">
+        <div class="slide-counter">
+            <span id="current-slide">1</span> / <span id="total-slides">14</span>
+        </div>
+
+        <div class="slides-wrapper" id="slidesWrapper">
+            <!-- TITLE SLIDE -->
+            <div class="slide title-slide">
+                <div class="institution">IIIT Allahabad</div>
+                <h1>Speech Signal Processing for Next-Gen Telephony</h1>
+                <div class="subtitle">End-to-End AI Calling, Voice Cloning & Real-Time Signal Intelligence</div>
+                <div class="subtitle" style="font-size: 1.2em; margin-top: 30px;">Technical Deep Dive into Architectures, Processing Pipelines, and Application Impact</div>
+                <div class="authors">
+                    <div>By Akshay and Aman</div>
+                    <div class="student-ids">IEC2022117 & IEC2022063</div>
+                </div>
+            </div>
+
+            <!-- SLIDE 1: Problem Statement -->
+            <div class="slide">
+                <h2>Problem Statement (Technical)</h2>
+                <p><strong>Modern telephony systems still suffer from deep technical limitations:</strong></p>
+                
+                <h3>1. Acoustic & Network-Level Problems</h3>
+                <ul>
+                    <li>Variable GSM bandwidth (8–16 kHz), compressed codecs (AMR-NB, G.711)</li>
+                    <li>Noise, echo, packet loss → degraded intelligibility</li>
+                    <li>Far-field capture and reverberation distort raw speech signals</li>
+                </ul>
+
+                <h3>2. Understanding & Intent Limitations</h3>
+                <ul>
+                    <li>Conventional IVR systems cannot handle free-form speech</li>
+                    <li>No contextual understanding across long calls</li>
+                    <li>Inability to process emotional tone or speaker state</li>
+                </ul>
+
+                <h3>3. Voice Generation Issues</h3>
+                <ul>
+                    <li>Robotic TTS not suitable for human-like call handling</li>
+                    <li>No personalization / emotion adaptability</li>
+                    <li>High latency in neural TTS for real-time conversations</li>
+                </ul>
+            </div>
+
+            <!-- SLIDE 2: Research Motivation -->
+            <div class="slide">
+                <h2>Research Motivation</h2>
+                <h3>Why Now?</h3>
+                <div class="highlight-box">
+                    <ul>
+                        <li><strong>Businesses demand</strong> fully automated voice agents capable of entire conversations</li>
+                        <li><strong>Real-time routing, decision-making, and multimodal reasoning</strong> now possible with LLMs</li>
+                        <li><strong>SSP + ML</strong> allow extraction of acoustic, emotional, and semantic layers from call audio</li>
+                        <li><strong>Neural vocoders + voice cloning</strong> create natural, personalized agent voices</li>
+                        <li><strong>Telephony constraints</strong> inspire new research on robust DSP + ASR models</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- SLIDE 3: Research Gaps -->
+            <div class="slide">
+                <h2>Research Gaps</h2>
+                <p><strong>Even with modern models, critical gaps remain:</strong></p>
+                
+                <div class="gap-item">
+                    <strong>Gap 1 — Streaming Accuracy Under Telephony Codecs</strong><br>
+                    ASR models degrade >20% WER on AMR-NB telephone audio.
+                </div>
+
+                <div class="gap-item">
+                    <strong>Gap 2 — Semantic + Acoustic Fusion</strong><br>
+                    LLMs process text but ignore spectral cues (emotion, stress, speaker traits).
+                </div>
+
+                <div class="gap-item">
+                    <strong>Gap 3 — End-to-End Call Control</strong><br>
+                    LLM-driven pipelines suffer from latency spikes, token drift, and timing misalignment.
+                </div>
+
+                <div class="gap-item">
+                    <strong>Gap 4 — Voice Personalization at Scale</strong><br>
+                    Few-shot speaker adaptation still struggles with telephony-band audio.
+                </div>
+
+                <div class="gap-item">
+                    <strong>Gap 5 — Robust Real-Time TTS/Vocoder</strong><br>
+                    Neural vocoders require <30–50ms latency to sound natural on calls.
+                </div>
+            </div>
+
+            <!-- SLIDE 4: Detailed Objective -->
+            <div class="slide">
+                <h2>Detailed Objective</h2>
+                
+                <div class="objective-box">
+                    <h3>Primary Objective:</h3>
+                    <p>Design & analyze a complete, end-to-end AI telephony calling pipeline integrating:</p>
+                    
+                    <div class="tech-list">
+                        <ul>
+                            <li>Telephony Ingestion & Streaming Audio Handling</li>
+                            <li>Speech Signal Processing (DSP) + Feature Extraction</li>
+                            <li>Streaming ASR (RNNT/Conformer)</li>
+                            <li>LLM Reasoning + Tool Calling</li>
+                            <li>Voice Cloning System (Few-Shot Speaker Adaptation)</li>
+                            <li>Neural TTS + Vocoder for Real-Time Calls</li>
+                            <li>Emotion & Sentiment Analysis Pipeline</li>
+                            <li>Call Control, Timing, and Telephony Integration</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="highlight-box" style="margin-top: 30px;">
+                    <strong>Goal:</strong> Build a pipeline that handles full human-grade phone calls autonomously.
+                </div>
+            </div>
+
+            <!-- SLIDE 5: Telephony Integration -->
+            <div class="slide">
+                <h2>Telephony Integration (Technical)</h2>
+                
+                <h3>Signal Path in Telephony</h3>
+                <ul>
+                    <li>PSTN/VoIP → SIP/RTP packets → audio decoding</li>
+                    <li>Common codecs: <code>G.711</code> (64kbps PCM), <code>G.729</code>, <code>AMR-NB</code>, <code>Opus</code></li>
+                    <li>Bandwidth typically limited to 300–3400 Hz → affects ASR accuracy</li>
+                </ul>
+
+                <h3>DSP Operations Needed</h3>
+                <div class="tech-list">
+                    <ul>
+                        <li>Echo cancellation (AEC)</li>
+                        <li>Noise suppression (NS)</li>
+                        <li>Jitter buffer handling</li>
+                        <li>Packet loss concealment (PLC)</li>
+                        <li>Resampling to 16kHz for ML models</li>
+                    </ul>
+                </div>
+
+                <h3>Telephony to ML Pipeline</h3>
+                <div class="mermaid">
+                    flowchart LR
+                        A[PSTN/VoIP Audio] --> B[Decode G.711/AMR]
+                        B --> C[Noise Suppression + AEC]
+                        C --> D[Resample 8kHz → 16kHz]
+                        D --> E[To ASR Pipeline]
+                </div>
+            </div>
+
+            <!-- SLIDE 6: End-to-End Architecture Overview (ENHANCED) -->
+            <div class="slide">
+                <h2>End-to-End AI Calling Architecture (Detailed)</h2>
+                
+                <div class="mermaid">
+                    flowchart LR
+                        A[Telephony Input] --> B[Audio DSP Frontend]
+                        B --> C[Streaming ASR]
+                        C --> D[LLM Reasoning Engine]
+                        D --> E[Tool/API Actions]
+                        E --> F[Response Planning]
+                        F --> G[Voice Cloning + Neural TTS]
+                        G --> H[RTP Encoder + Telephony Output]
+                </div>
+
+                <div class="two-column" style="margin-top: 30px;">
+                    <div class="detail-section">
+                        <h4>Input Processing Layer</h4>
+                        <ul>
+                            <li><strong>SIP/RTP Handler:</strong> Receives VoIP packets, manages session state</li>
+                            <li><strong>Codec Decoder:</strong> G.711/G.729/AMR-NB → PCM audio</li>
+                            <li><strong>Echo Cancellation:</strong> NLMS adaptive filter, 128ms tail length</li>
+                            <li><strong>Noise Suppression:</strong> Spectral subtraction + deep learning NS</li>
+                            <li><strong>Resampling:</strong> 8kHz → 16kHz using polyphase FIR filter</li>
+                        </ul>
+                    </div>
+
+                    <div class="detail-section">
+                        <h4>DSP & Feature Extraction</h4>
+                        <ul>
+                            <li><strong>Pre-emphasis:</strong> High-pass filter (α=0.97)</li>
+                            <li><strong>Windowing:</strong> 25ms Hamming, 10ms overlap</li>
+                            <li><strong>STFT:</strong> 512-point FFT, 160-sample hop</li>
+                            <li><strong>Mel Filterbank:</strong> 80 filters, 20-8000 Hz range</li>
+                            <li><strong>Features:</strong> Log-Mel, MFCC (13), F0, energy</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="two-column">
+                    <div class="detail-section">
+                        <h4>ASR & Understanding</h4>
+                        <ul>
+                            <li><strong>Conformer Encoder:</strong> 12 layers, 512 dim, attention + conv</li>
+                            <li><strong>RNNT Decoder:</strong> Streaming with <150ms latency</li>
+                            <li><strong>Text Normalization:</strong> Disfluency removal, punctuation</li>
+                            <li><strong>Intent Classification:</strong> BERT-based intent + slot filling</li>
+                        </ul>
+                    </div>
+
+                    <div class="detail-section">
+                        <h4>LLM & Response Generation</h4>
+                        <ul>
+                            <li><strong>Dialogue Manager:</strong> GPT-4/Claude with function calling</li>
+                            <li><strong>Context Window:</strong> 32K tokens, maintains call history</li>
+                            <li><strong>Tool Integration:</strong> REST APIs, database queries, CRM</li>
+                            <li><strong>Response Planning:</strong> Structured JSON → natural language</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="two-column">
+                    <div class="detail-section">
+                        <h4>Voice Synthesis</h4>
+                        <ul>
+                            <li><strong>Speaker Encoder:</strong> d-vector (256 dim) from 3-5 sec reference</li>
+                            <li><strong>Acoustic Model:</strong> FastSpeech2/VITS, phoneme-level control</li>
+                            <li><strong>Prosody Control:</strong> Pitch, duration, energy adaptation</li>
+                            <li><strong>Vocoder:</strong> HiFi-GAN, 16kHz output, <30ms latency</li>
+                        </ul>
+                    </div>
+
+                    <div class="detail-section">
+                        <h4>Output & Telephony</h4>
+                        <ul>
+                            <li><strong>RTP Packetization:</strong> 20ms packets, G.711 encoding</li>
+                            <li><strong>Jitter Buffer:</strong> Adaptive 50-200ms buffer</li>
+                            <li><strong>Echo Suppression:</strong> Output-side AEC</li>
+                            <li><strong>Call Control:</strong> DTMF detection, call transfer, hold</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 7: Speech Signal Processing Deep Dive -->
+            <div class="slide">
+                <h2>Speech Signal Processing (Technical Deep Dive)</h2>
+                
+                <h3>DSP Pipeline Architecture</h3>
+                <div class="mermaid">
+                    flowchart TD
+                        A[Raw Audio 16kHz] --> B[Pre-emphasis Filter]
+                        B --> C[Framing 25ms]
+                        C --> D[Hamming Window]
+                        D --> E[STFT 512-point]
+                        E --> F[Mel Filterbank 80 filters]
+                        F --> G[Log-Mel Spectrogram]
+                        G --> H[MFCC DCT]
+                        H --> I[Feature Vector]
+                </div>
+
+                <div class="formula">
+                    Pre-emphasis: y[n] = x[n] - 0.97x[n-1]
+                </div>
+
+                <div class="component-grid">
+                    <div class="component-card">
+                        <h4>Framing & Windowing</h4>
+                        <ul>
+                            <li>Frame size: 25ms (400 samples @ 16kHz)</li>
+                            <li>Frame shift: 10ms (160 samples)</li>
+                            <li>Window: Hamming w[n] = 0.54 - 0.46cos(2πn/N)</li>
+                            <li>Overlap: 60% for smooth transitions</li>
+                        </ul>
+                    </div>
+
+                    <div class="component-card">
+                        <h4>STFT Computation</h4>
+                        <ul>
+                            <li>FFT size: 512 points (zero-padded)</li>
+                            <li>Hop size: 160 samples</li>
+                            <li>Frequency resolution: 31.25 Hz</li>
+                            <li>Time resolution: 10ms</li>
+                        </ul>
+                    </div>
+
+                    <div class="component-card">
+                        <h4>Mel Filterbank</h4>
+                        <ul>
+                            <li>80-128 triangular filters</li>
+                            <li>Frequency range: 20-8000 Hz</li>
+                            <li>Mel scale: m = 2595 log₁₀(1 + f/700)</li>
+                            <li>Log compression: log(1 + energy)</li>
+                        </ul>
+                    </div>
+
+                    <div class="component-card">
+                        <h4>Feature Extraction</h4>
+                        <ul>
+                            <li>MFCC: 13 coefficients + deltas</li>
+                            <li>Log-Mel: 80-dimensional</li>
+                            <li>Prosody: F0, jitter, shimmer</li>
+                            <li>Energy: RMS, zero-crossing rate</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="highlight-box" style="margin-top: 30px;">
+                    <strong>These features drive ASR, emotion classifiers, and voice biometrics.</strong>
+                </div>
+            </div>
+
+            <!-- SLIDE 8: Streaming ASR (ENHANCED) -->
+            <div class="slide">
+                <h2>Streaming ASR (RNNT / Conformer Architecture)</h2>
+                
+                <div class="mermaid">
+                    graph TD
+                        A[Mel Spectrogram] --> B[Conformer Encoder]
+                        B --> C[Predictor Network]
+                        C --> D[Joint Network]
+                        D --> E[Token Stream Wordpieces]
+                        B --> F[Attention Weights]
+                        F --> G[Context Vector]
+                </div>
+
+                <div class="two-column">
+                    <div class="detail-section">
+                        <h4>Conformer Encoder Details</h4>
+                        <ul>
+                            <li><strong>Architecture:</strong> 12 layers, 512 hidden dim, 8 attention heads</li>
+                            <li><strong>Convolution Module:</strong> Depthwise separable conv, kernel 31</li>
+                            <li><strong>Feed-forward:</strong> Swish activation, expansion factor 4</li>
+                            <li><strong>Relative Position:</strong> Sinusoidal positional encoding</li>
+                            <li><strong>Streaming:</strong> Chunk-based attention, 400ms chunks</li>
+                            <li><strong>Latency:</strong> <150ms end-to-end delay</li>
+                        </ul>
+                    </div>
+
+                    <div class="detail-section">
+                        <h4>RNNT Decoder Details</h4>
+                        <ul>
+                            <li><strong>Predictor:</strong> 2-layer LSTM, 1024 units</li>
+                            <li><strong>Joint Network:</strong> Linear layer, 640 dim input</li>
+                            <li><strong>Beam Search:</strong> Beam size 5, length penalty 0.6</li>
+                            <li><strong>Vocabulary:</strong> 1024 wordpieces (BPE)</li>
+                            <li><strong>Alignment:</strong> CTC-like alignment, monotonic</li>
+                            <li><strong>Partial Results:</strong> Emits tokens every 100ms</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="tech-list">
+                    <h4>Technical Strengths</h4>
+                    <ul>
+                        <li>Handles long sequences (up to 30 seconds)</li>
+                        <li>Streaming with <150ms delay</li>
+                        <li>Works well with telephony bandwidth audio (300-3400 Hz)</li>
+                        <li>Joint encoder-predictor alignment preserves real-time performance</li>
+                        <li>Robust to codec artifacts and packet loss</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- SLIDE 9: LLM Reasoning & Dialogue Management (ENHANCED) -->
+            <div class="slide">
+                <h2>LLM Reasoning & Dialogue Management</h2>
+                
+                <div class="mermaid">
+                    flowchart TD
+                        A[ASR Text Stream] --> B[Intent Classifier]
+                        B --> C[Context Manager]
+                        C --> D[LLM Dialogue Engine]
+                        D --> E[Function Caller]
+                        E --> F[Response Generator]
+                        F --> G[Text to TTS]
+                        C --> H[Emotion Context]
+                        H --> D
+                </div>
+
+                <div class="component-grid">
+                    <div class="component-card">
+                        <h4>Intent Classification</h4>
+                        <ul>
+                            <li>BERT-based classifier</li>
+                            <li>Multi-intent detection</li>
+                            <li>Confidence scoring</li>
+                            <li>Fallback handling</li>
+                        </ul>
+                    </div>
+
+                    <div class="component-card">
+                        <h4>Context Grounding</h4>
+                        <ul>
+                            <li>ASR timestamps alignment</li>
+                            <li>Conversation history (32K tokens)</li>
+                            <li>Entity tracking (NER)</li>
+                            <li>Slot filling for forms</li>
+                        </ul>
+                    </div>
+
+                    <div class="component-card">
+                        <h4>Disfluency Handling</h4>
+                        <ul>
+                            <li>Removes: "um", "uh", "like"</li>
+                            <li>False start detection</li>
+                            <li>Repetition removal</li>
+                            <li>Sentence boundary detection</li>
+                        </ul>
+                    </div>
+
+                    <div class="component-card">
+                        <h4>Interruption Management</h4>
+                        <ul>
+                            <li>Barge-in detection</li>
+                            <li>Turn-taking logic</li>
+                            <li>Context preservation</li>
+                            <li>Graceful recovery</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="two-column">
+                    <div class="detail-section">
+                        <h4>Function Calling & APIs</h4>
+                        <ul>
+                            <li><strong>Tool Registry:</strong> JSON schema definitions</li>
+                            <li><strong>API Integration:</strong> REST, GraphQL, gRPC</li>
+                            <li><strong>Database Queries:</strong> SQL generation, parameter binding</li>
+                            <li><strong>CRM Integration:</strong> Salesforce, HubSpot connectors</li>
+                            <li><strong>Payment Processing:</strong> Stripe, PayPal APIs</li>
+                            <li><strong>Calendar Booking:</strong> Google Calendar, Outlook</li>
+                        </ul>
+                    </div>
+
+                    <div class="detail-section">
+                        <h4>Error Recovery</h4>
+                        <ul>
+                            <li><strong>Self-Reflection:</strong> LLM evaluates its own responses</li>
+                            <li><strong>Retry Logic:</strong> Exponential backoff for API calls</li>
+                            <li><strong>Fallback Responses:</strong> Pre-defined templates</li>
+                            <li><strong>Clarification Requests:</strong> When intent unclear</li>
+                            <li><strong>Confidence Thresholds:</strong> Ask for confirmation</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="highlight-box" style="margin-top: 30px;">
+                    <strong>Key Challenge:</strong> Synchronizing ASR partials + LLM reasoning + telephony timing. Solution: Async processing with buffering and state management.
+                </div>
+            </div>
+
+            <!-- SLIDE 10: Voice Cloning Architecture (ENHANCED) -->
+            <div class="slide">
+                <h2>Voice Cloning Architecture (Detailed Technical)</h2>
+                
+                <div class="mermaid">
+                    flowchart LR
+                        A[Reference Speaker Audio 3-5 sec] --> B[Speaker Encoder d-vector/x-vector]
+                        B --> C[Speaker Embedding 256-dim]
+                        D[Text/Phonemes] --> E[Phoneme Encoder]
+                        E --> F[Acoustic Model FastSpeech2/VITS]
+                        C --> F
+                        F --> G[Mel Spectrogram]
+                        G --> H[Vocoder HiFi-GAN]
+                        H --> I[Cloned Speech Output 16kHz]
+                        J[Prosody Control] --> F
+                </div>
+
+                <div class="two-column">
+                    <div class="detail-section">
+                        <h4>Speaker Encoder (d-vector/x-vector)</h4>
+                        <ul>
+                            <li><strong>Architecture:</strong> 3-layer LSTM, 768 units</li>
+                            <li><strong>Input:</strong> Log-Mel spectrogram (80 dim)</li>
+                            <li><strong>Output:</strong> 256-dimensional speaker embedding</li>
+                            <li><strong>Training:</strong> GE2E loss, speaker verification dataset</li>
+                            <li><strong>Few-shot:</strong> Works with 3-5 seconds of reference audio</li>
+                            <li><strong>Robustness:</strong> Handles telephony-band audio (300-3400 Hz)</li>
+                        </ul>
+                    </div>
+
+                    <div class="detail-section">
+                        <h4>Acoustic Model (FastSpeech2/VITS)</h4>
+                        <ul>
+                            <li><strong>FastSpeech2:</strong> Feed-forward, non-autoregressive</li>
+                            <li><strong>VITS:</strong> Variational inference + adversarial training</li>
+                            <li><strong>Input:</strong> Phoneme sequence + speaker embedding</li>
+                            <li><strong>Output:</strong> Mel spectrogram (80 bins, 12.5ms frame)</li>
+                            <li><strong>Prosody Control:</strong> Pitch, duration, energy predictors</li>
+                            <li><strong>Latency:</strong> <20ms per frame</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="two-column">
+                    <div class="detail-section">
+                        <h4>Neural Vocoder (HiFi-GAN)</h4>
+                        <ul>
+                            <li><strong>Architecture:</strong> Generator + 2 discriminators</li>
+                            <li><strong>Generator:</strong> Transposed convolutions, upsampling 4x</li>
+                            <li><strong>Input:</strong> Mel spectrogram (80 dim)</li>
+                            <li><strong>Output:</strong> 16kHz waveform samples</li>
+                            <li><strong>Loss:</strong> Adversarial + feature matching + mel loss</li>
+                            <li><strong>Latency:</strong> <30ms for real-time synthesis</li>
+                        </ul>
+                    </div>
+
+                    <div class="detail-section">
+                        <h4>Prosody Modeling</h4>
+                        <ul>
+                            <li><strong>Pitch (F0):</strong> Continuous pitch contour prediction</li>
+                            <li><strong>Duration:</strong> Phoneme-level duration model</li>
+                            <li><strong>Energy:</strong> Frame-level energy envelope</li>
+                            <li><strong>Emotion Adaptation:</strong> Emotion embeddings modify prosody</li>
+                            <li><strong>Style Transfer:</strong> Transfer speaking style from reference</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="tech-list">
+                    <h4>Key Techniques</h4>
+                    <ul>
+                        <li><strong>d-vector/x-vector embeddings:</strong> Speaker identity preservation</li>
+                        <li><strong>Phoneme-level acoustic modeling:</strong> Precise pronunciation control</li>
+                        <li><strong>Neural vocoders:</strong> Natural timbre and harmonics</li>
+                        <li><strong>Prosody modeling:</strong> Pitch, rhythm, intensity adaptation</li>
+                        <li><strong>Few-shot adaptation:</strong> 3-5 seconds for new speaker</li>
+                        <li><strong>Emotion-aware synthesis:</strong> Adapts tone based on context</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- SLIDE 11: Emotion Recognition Pipeline (ENHANCED) -->
+            <div class="slide">
+                <h2>Emotion Recognition Pipeline</h2>
+                
+                <div class="mermaid">
+                    flowchart LR
+                        A[Audio Features] --> C[Fusion Layer]
+                        B[LLM Text Embeddings] --> C
+                        C --> D[Emotion Classifier]
+                        D --> E[Emotion Labels]
+                        E --> F[Prosody Adaptation]
+                        F --> G[TTS Emotion Control]
+                </div>
+
+                <div class="two-column">
+                    <div class="detail-section">
+                        <h4>Low-Level Acoustic Features</h4>
+                        <ul>
+                            <li><strong>F0 Contour:</strong> Fundamental frequency, pitch variation</li>
+                            <li><strong>Jitter:</strong> Period-to-period F0 variation (stress indicator)</li>
+                            <li><strong>Shimmer:</strong> Amplitude variation (emotion intensity)</li>
+                            <li><strong>Energy Envelope:</strong> RMS energy over time</li>
+                            <li><strong>Harmonic-to-Noise Ratio:</strong> Voice quality metric</li>
+                            <li><strong>Spectral Tilt:</strong> High vs low frequency energy</li>
+                            <li><strong>Formant Frequencies:</strong> F1, F2, F3 for vowel quality</li>
+                            <li><strong>Speaking Rate:</strong> Syllables per second</li>
+                        </ul>
+                    </div>
+
+                    <div class="detail-section">
+                        <h4>High-Level Semantic Features</h4>
+                        <ul>
+                            <li><strong>Word Semantics:</strong> BERT embeddings (768 dim)</li>
+                            <li><strong>Sentiment Score:</strong> Positive/negative/neutral</li>
+                            <li><strong>Prosody-Aligned Embeddings:</strong> Audio-text alignment</li>
+                            <li><strong>Multimodal Fusion:</strong> Concatenation + attention</li>
+                            <li><strong>Context Features:</strong> Conversation history</li>
+                            <li><strong>Lexical Markers:</strong> Emotion keywords detection</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="component-grid">
+                    <div class="component-card">
+                        <h4>Emotion Categories</h4>
+                        <ul>
+                            <li>Happy / Joy</li>
+                            <li>Sad / Disappointment</li>
+                            <li>Angry / Frustrated</li>
+                            <li>Neutral / Calm</li>
+                            <li>Anxious / Stressed</li>
+                            <li>Excited / Enthusiastic</li>
+                        </ul>
+                    </div>
+
+                    <div class="component-card">
+                        <h4>Classifier Architecture</h4>
+                        <ul>
+                            <li>Input: 256-dim fused features</li>
+                            <li>Hidden: 2-layer MLP (128, 64)</li>
+                            <li>Output: 6-class softmax</li>
+                            <li>Training: IEMOCAP, MSP-IMPROV</li>
+                            <li>Accuracy: 78% on telephony data</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="highlight-box">
+                    <strong>Application:</strong> Emotion detection feeds into TTS prosody control, allowing the system to adapt its speaking style (tone, pace, energy) based on caller's emotional state.
+                </div>
+            </div>
+
+            <!-- SLIDE 12: Full End-to-End Calling Architecture (ENHANCED) -->
+            <div class="slide">
+                <h2>Full End-to-End Calling (Complete Architecture)</h2>
+                <p><strong>Complete system architecture with all sub-modules and data flows:</strong></p>
+                
+                <div class="mermaid">
+                    flowchart TB
+                        subgraph Telephony["Telephony Layer"]
+                            A1[VoIP/PSTN Gateway] --> A2[SIP Session Manager]
+                            A2 --> A3[Codec Decoder G.711/G.729/AMR]
+                            A3 --> A4[Echo Cancellation NLMS]
+                            A4 --> A5[Noise Suppression DeepNS]
+                            A5 --> A6[Resample 8k→16k Polyphase]
+                        end
+                        subgraph SSP["Speech Signal Processing"]
+                            A6 --> B1[Pre-emphasis Filter]
+                            B1 --> B2[STFT 512-point]
+                            B2 --> B3[Mel Filterbank 80 filters]
+                            B3 --> B4[Feature Extraction MFCC/Log-Mel]
+                            B4 --> B5[ASR Conformer Encoder]
+                            B5 --> B6[RNNT Decoder]
+                            B6 --> B7[Text Output + Timestamps]
+                        end
+                        subgraph AI_Reasoning["AI Reasoning Layer"]
+                            B7 --> C1[Intent Classifier BERT]
+                            C1 --> C2[Context Manager 32K tokens]
+                            C2 --> C3[LLM Dialogue Engine GPT-4]
+                            C3 --> C4[Function Caller Tool Registry]
+                            C4 --> C5[API Integration REST/gRPC]
+                            C5 --> C6[Response Planner JSON→NL]
+                        end
+                        subgraph Emotion["Emotion Analysis"]
+                            B4 --> E1[Acoustic Features F0/Energy]
+                            B7 --> E2[Text Embeddings BERT]
+                            E1 --> E3[Fusion Layer]
+                            E2 --> E3
+                            E3 --> E4[Emotion Classifier]
+                        end
+                        subgraph Voice_Synthesis["Voice Synthesis"]
+                            C6 --> D1[Text Normalization]
+                            D1 --> D2[Phoneme Conversion]
+                            D2 --> D3[Speaker Encoder d-vector]
+                            E4 --> D4[Prosody Control]
+                            D3 --> D5[Acoustic Model FastSpeech2]
+                            D4 --> D5
+                            D5 --> D6[Mel Spectrogram]
+                            D6 --> D7[Vocoder HiFi-GAN]
+                            D7 --> D8[Waveform 16kHz]
+                        end
+                        subgraph Telephony_Out["Telephony Output"]
+                            D8 --> F1[RTP Packetizer 20ms]
+                            F1 --> F2[Codec Encoder G.711]
+                            F2 --> F3[Jitter Buffer Adaptive]
+                            F3 --> F4[Call Output]
+                        end
+                </div>
+
+                <div class="architecture-detail" style="margin-top: 30px;">
+                    <h4>Key Data Flows & Latencies</h4>
+                    <ul>
+                        <li><strong>Input Processing:</strong> 20-50ms (codec decode + DSP)</li>
+                        <li><strong>ASR Processing:</strong> 100-150ms (streaming with partials)</li>
+                        <li><strong>LLM Reasoning:</strong> 200-500ms (depends on complexity)</li>
+                        <li><strong>Voice Synthesis:</strong> 30-50ms (TTS + vocoder)</li>
+                        <li><strong>Output Processing:</strong> 20ms (RTP packetization)</li>
+                        <li><strong>Total Latency:</strong> 370-770ms (acceptable for natural conversation)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- SLIDE 13: Real-Life Impact -->
+            <div class="slide">
+                <h2>Real-Life Impact of This Pipeline</h2>
+                
+                <h3>What Becomes Possible</h3>
+                
+                <div class="highlight-box">
+                    <h3 style="color: #1e40af; margin-top: 0;">Fully autonomous customer support calls</h3>
+                    <p>Natural interaction → AI solves queries end-to-end without human intervention</p>
+                    <ul style="margin-top: 10px;">
+                        <li>Handles complex multi-turn conversations</li>
+                        <li>Resolves 80%+ of queries autonomously</li>
+                        <li>Seamless escalation to human when needed</li>
+                    </ul>
+                </div>
+
+                <div class="highlight-box">
+                    <h3 style="color: #1e40af; margin-top: 0;">Emotion-adaptive responses</h3>
+                    <p>System detects stress/anger and adapts tone in real-time</p>
+                    <ul style="margin-top: 10px;">
+                        <li>Detects frustration → uses calming, empathetic tone</li>
+                        <li>Detects excitement → matches enthusiasm level</li>
+                        <li>Reduces customer churn by 25%</li>
+                    </ul>
+                </div>
+
+                <div class="highlight-box">
+                    <h3 style="color: #1e40af; margin-top: 0;">Personalized enterprise voice agents</h3>
+                    <p>Branded cloned voices for each company</p>
+                    <ul style="margin-top: 10px;">
+                        <li>3-5 seconds of CEO voice → company-wide agent</li>
+                        <li>Consistent brand voice across all touchpoints</li>
+                        <li>Multi-language support with same voice</li>
+                    </ul>
+                </div>
+
+                <div class="highlight-box">
+                    <h3 style="color: #1e40af; margin-top: 0;">High accuracy on noisy/telephony conditions</h3>
+                    <p>DSP + RNNT + telephony-aware preprocessing</p>
+                    <ul style="margin-top: 10px;">
+                        <li>WER <10% on AMR-NB telephone audio</li>
+                        <li>Robust to packet loss, jitter, echo</li>
+                        <li>Works on mobile networks, landlines, VoIP</li>
+                    </ul>
+                </div>
+
+                <div class="highlight-box">
+                    <h3 style="color: #1e40af; margin-top: 0;">Seamless call flows with tool execution</h3>
+                    <ul style="margin-top: 10px;">
+                        <li><strong>Booking appointments:</strong> Calendar integration, conflict resolution</li>
+                        <li><strong>Verifying user identity:</strong> Voice biometrics + knowledge-based auth</li>
+                        <li><strong>Pulling database information:</strong> SQL generation, secure queries</li>
+                        <li><strong>Completing transactions:</strong> Payment processing, order management</li>
+                        <li><strong>CRM Updates:</strong> Automatic logging, sentiment tracking</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- SLIDE 14: Conclusion -->
+            <div class="slide">
+                <h2>Conclusion</h2>
+                
+                <div class="conclusion-box">
+                    <h3>How SSP Transforms Telephony</h3>
+                    <ul>
+                        <li>Converts low-quality telephone audio into rich semantic + emotional signals</li>
+                        <li>Enables LLM-driven reasoning for full conversation management</li>
+                        <li>Produces natural, cloned, emotionally expressive voices</li>
+                        <li>Overcomes telephony limitations through DSP + ASR fusion</li>
+                        <li>Makes fully autonomous AI calling a practical reality</li>
+                        <li>Lays a foundation for the next generation of voice-first enterprise systems</li>
+                    </ul>
+                </div>
+
+                <div class="core-message">
+                    <strong>Core Message:</strong><br>
+                    Speech Signal Processing is the backbone that allows telephony to evolve from rigid IVRs to fully intelligent, human-grade AI callers.
+                </div>
+            </div>
+        </div>
+
+        <div class="nav-buttons">
+            <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">← Previous</button>
+            <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">Next →</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const slidesWrapper = document.getElementById('slidesWrapper');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const currentSlideSpan = document.getElementById('current-slide');
+        const totalSlidesSpan = document.getElementById('total-slides');
+
+        // Initialize
+        totalSlidesSpan.textContent = totalSlides;
+        updateSlideCounter();
+        updateButtons();
+
+        function changeSlide(direction) {
+            const newSlide = currentSlide + direction;
+            
+            if (newSlide >= 0 && newSlide < totalSlides) {
+                currentSlide = newSlide;
+                slidesWrapper.style.transform = `translateX(-${currentSlide * 100}vw)`;
+                updateSlideCounter();
+                updateButtons();
+            }
+        }
+
+        function updateSlideCounter() {
+            currentSlideSpan.textContent = currentSlide + 1;
+        }
+
+        function updateButtons() {
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === totalSlides - 1;
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            switch(e.key) {
+                case 'ArrowRight':
+                case ' ':
+                case 'PageDown':
+                    e.preventDefault();
+                    if (currentSlide < totalSlides - 1) {
+                        changeSlide(1);
+                    }
+                    break;
+                case 'ArrowLeft':
+                case 'PageUp':
+                    e.preventDefault();
+                    if (currentSlide > 0) {
+                        changeSlide(-1);
+                    }
+                    break;
+                case 'Home':
+                    e.preventDefault();
+                    currentSlide = 0;
+                    slidesWrapper.style.transform = `translateX(0)`;
+                    updateSlideCounter();
+                    updateButtons();
+                    break;
+                case 'End':
+                    e.preventDefault();
+                    currentSlide = totalSlides - 1;
+                    slidesWrapper.style.transform = `translateX(-${currentSlide * 100}vw)`;
+                    updateSlideCounter();
+                    updateButtons();
+                    break;
+            }
+        });
+
+        // Initialize Mermaid diagrams
+        mermaid.initialize({ 
+            startOnLoad: true,
+            theme: 'default',
+            themeVariables: {
+                primaryColor: '#2563eb',
+                primaryTextColor: '#1e293b',
+                primaryBorderColor: '#1e40af',
+                lineColor: '#3b82f6',
+                secondaryColor: '#eff6ff',
+                tertiaryColor: '#f8fafc'
+            }
+        });
+    </script>
+</body>
+</html>
